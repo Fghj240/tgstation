@@ -59,17 +59,17 @@ DEFINE_BITFIELD(spread_flags, list(
 
 //Severity Guaranteed Cycles or how long before a disease can potentially self-cure
 /// Roughly 6 minutes for a harmless virus
-#define DISEASE_CYCLES_NONTHREAT 150
+#define DISEASE_CYCLES_NONTHREAT 80
 /// Roughly 5 minutes for a disruptive nuisance virus
-#define DISEASE_CYCLES_MINOR 130
+#define DISEASE_CYCLES_MINOR 70
 /// Roughly 4 minutes for a medium virus
-#define DISEASE_CYCLES_MEDIUM 110
+#define DISEASE_CYCLES_MEDIUM 60
 /// Roughly 3 minutes for a dangerous virus
-#define DISEASE_CYCLES_DANGEROUS 90
+#define DISEASE_CYCLES_DANGEROUS 50
 /// Roughly 2 minutes for a harmful virus
-#define DISEASE_CYCLES_HARMFUL 70
+#define DISEASE_CYCLES_HARMFUL 40
 /// Roughly 1 minute and 20 seconds for a biohazard kill-death-evil-bad virus
-#define DISEASE_CYCLES_BIOHAZARD 50
+#define DISEASE_CYCLES_BIOHAZARD 30
 
 //Natural Immunity/Recovery Balance Levers
 /// Recovery Constant - starting point, 'base' recovery when you get initially infected.

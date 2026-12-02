@@ -59,17 +59,17 @@ DEFINE_BITFIELD(spread_flags, list(
 
 //Severity Guaranteed Cycles or how long before a disease can potentially self-cure
 /// Roughly 6 minutes for a harmless virus
-#define DISEASE_CYCLES_NONTHREAT 180
+#define DISEASE_CYCLES_NONTHREAT 150
 /// Roughly 5 minutes for a disruptive nuisance virus
-#define DISEASE_CYCLES_MINOR 150
+#define DISEASE_CYCLES_MINOR 130
 /// Roughly 4 minutes for a medium virus
-#define DISEASE_CYCLES_MEDIUM 120
+#define DISEASE_CYCLES_MEDIUM 110
 /// Roughly 3 minutes for a dangerous virus
 #define DISEASE_CYCLES_DANGEROUS 90
 /// Roughly 2 minutes for a harmful virus
-#define DISEASE_CYCLES_HARMFUL 60
+#define DISEASE_CYCLES_HARMFUL 70
 /// Roughly 1 minute and 20 seconds for a biohazard kill-death-evil-bad virus
-#define DISEASE_CYCLES_BIOHAZARD 30
+#define DISEASE_CYCLES_BIOHAZARD 50
 
 //Natural Immunity/Recovery Balance Levers
 /// Recovery Constant - starting point, 'base' recovery when you get initially infected.
@@ -78,7 +78,7 @@ DEFINE_BITFIELD(spread_flags, list(
 /// Recovery Scaling - the divisor of the number of adjusted cycles at max_stages divided by Severity Guaranteed Cycles.
 //// Raise to make over-time scaling more aggressive as you get further away from Severity Guaranteed Cycles.
 //// Basically, once you hit Severity Guaranteed Cycles or equivalent, this will be your flat recovery chance, increasing by 1% for every Severity Guaranteed Cycles/this value cycles. So, if SGC = 30 and this = 3, every 10 cycles should give you another 1% per-cycle chance to recover.
-#define DISEASE_RECOVERY_SCALING 2
+#define DISEASE_RECOVERY_SCALING 3
 /// Slowdown Recovery Bonus - set this to the maximum extra chance per tick you want people to get to recover from spaceacillin or other slowdown/virus resistance effects
 #define DISEASE_SLOWDOWN_RECOVERY_BONUS 2
 /// Slowdown Recovery Bonus Duration - set this to the maximum # of cycles you want things that cause slowdown/virus resistance to be able to add a bonus up to DISEASE_SLOWDOWN_RECOVERY_BONUS.
@@ -89,13 +89,16 @@ DEFINE_BITFIELD(spread_flags, list(
 #define DISEASE_MALNUTRITION_RECOVERY_PENALTY 3
 /// Good Sleeping Recovery Bonus - additive benefits for various types of good sleep (blanket, bed, darkness, pillows.)
 //// Raise to make each factor add this much chance to recover.
-#define DISEASE_GOOD_SLEEPING_RECOVERY_BONUS 1.5
+#define DISEASE_GOOD_SLEEPING_RECOVERY_BONUS 1.6
 /// Sleeping Recovery Multiplier - multiplies ALL recovery chance effects by this amount.
 //// Set to 1 for no effect on recovery chances from sleeping.
 #define DISEASE_SLEEPING_RECOVERY_MULTIPLIER 2
 /// Symptom Offset Duration - number of cycles over which sleeping/having spaceacillin or a slowdown effect can prevent symptoms appearing
 //// Set to maximum # of cycles you want to be able to offset symptoms. Scales down linearly over time.
 #define DISEASE_SYMPTOM_OFFSET_DURATION 200
+/// Symptom Offset Limit Cure Chance Multiplier - number we multiply our cure chance by to determine the maximum chance for the virus to fail to work each tick when under a slowdown effect.
+//// Raise to make slowdown effects provide stronger temporary relief against resistant viruses
+#define DISEASE_OFFSET_LIMIT_CURE_CHANCE_MULTIPLIER 7
 /// Symptom Frequency Modifier
 //// Raise to make symptoms fire less frequently, lower to make them fire more frequently. Keep at 0 or above.
 #define DISEASE_SYMPTOM_FREQUENCY_MODIFIER 1

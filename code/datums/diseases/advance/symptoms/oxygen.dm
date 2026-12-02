@@ -60,7 +60,7 @@
 			to_chat(infected_mob, span_notice("You don't feel the need to breathe anymore."))
 	else
 		REMOVE_TRAIT(infected_mob, TRAIT_NOBREATH, DISEASE_TRAIT)
-		if(advanced_disease.stage_peaked && advanced_disease.stage == 3)
+		if(advanced_disease.highest_stage >= 4 && advanced_disease.stage == 3)
 			to_chat(infected_mob, span_notice("You feel the need to breathe again."))
 	return TRUE
 

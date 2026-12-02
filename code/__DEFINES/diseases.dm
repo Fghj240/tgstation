@@ -58,6 +58,8 @@ DEFINE_BITFIELD(spread_flags, list(
 #define DISEASE_SEVERITY_UNCURABLE "Uncurable"
 
 //Severity Guaranteed Cycles or how long before a disease can potentially self-cure
+/// Positive diseases should not self-cure by themselves, but if they do, they cure fast
+#define DISEASE_CYCLES_POSITIVE 15
 /// Roughly 6 minutes for a harmless virus
 #define DISEASE_CYCLES_NONTHREAT 80
 /// Roughly 5 minutes for a disruptive nuisance virus
@@ -78,15 +80,15 @@ DEFINE_BITFIELD(spread_flags, list(
 /// Recovery Scaling - the divisor of the number of adjusted cycles at max_stages divided by Severity Guaranteed Cycles.
 //// Raise to make over-time scaling more aggressive as you get further away from Severity Guaranteed Cycles.
 //// Basically, once you hit Severity Guaranteed Cycles or equivalent, this will be your flat recovery chance, increasing by 1% for every Severity Guaranteed Cycles/this value cycles. So, if SGC = 30 and this = 3, every 10 cycles should give you another 1% per-cycle chance to recover.
-#define DISEASE_RECOVERY_SCALING 3
+#define DISEASE_RECOVERY_SCALING 2.5
 /// Slowdown Recovery Bonus - set this to the maximum extra chance per tick you want people to get to recover from spaceacillin or other slowdown/virus resistance effects
 #define DISEASE_SLOWDOWN_RECOVERY_BONUS 2
 /// Slowdown Recovery Bonus Duration - set this to the maximum # of cycles you want things that cause slowdown/virus resistance to be able to add a bonus up to DISEASE_SLOWDOWN_RECOVERY_BONUS.
 //// Scales down linearly over time.
 #define DISEASE_SLOWDOWN_RECOVERY_BONUS_DURATION 120
-/// Negative Malnutrition Recovery Penalty
-//// Flat penalty to recovery chance if malnourished or starving
-#define DISEASE_MALNUTRITION_RECOVERY_PENALTY 3
+/// Nutrition Recovery Bonus
+//// Flat bonus to recovery chance if fed and a penalty if starving. Raise to make nutrition matter more.
+#define DISEASE_NUTRITION_RECOVERY_MODIFIER 3
 /// Good Sleeping Recovery Bonus - additive benefits for various types of good sleep (blanket, bed, darkness, pillows.)
 //// Raise to make each factor add this much chance to recover.
 #define DISEASE_GOOD_SLEEPING_RECOVERY_BONUS 1.6

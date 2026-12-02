@@ -130,7 +130,7 @@
 	var/cure_mod
 	var/bad_immune = HAS_TRAIT(affected_mob, TRAIT_IMMUNODEFICIENCY) ? 2 : 1
 	var/is_sleeping = !!affected_mob.IsSleeping()
-	var/nutrition // How fed are we on a scale of 0 (starving) to 1 (fed)
+	var/nutrition // How fed are we on a scale of -1 (starving) to 1 (fed)
 
 	if(HAS_TRAIT(affected_mob, TRAIT_NOHUNGER))
 		nutrition = 1
@@ -138,6 +138,7 @@
 		// Nutrition doesn't matter if we're more than fed or below starving.
 		nutrition = clamp(affected_mob.nutrition, NUTRITION_LEVEL_STARVING, NUTRITION_LEVEL_FED) - NUTRITION_LEVEL_STARVING
 		nutrition /= (NUTRITION_LEVEL_FED - NUTRITION_LEVEL_STARVING)
+		nutrition = (nutrition * 2) - 1
 
 	if(required_organ)
 		if(!has_required_infectious_organ(affected_mob, required_organ))
@@ -174,7 +175,11 @@
 	if(!(disease_flags & CHRONIC) && disease_flags & CURABLE && bypasses_immunity != TRUE)
 		switch(severity)
 			if(DISEASE_SEVERITY_POSITIVE)
-				return TRUE // You don't want to naturally recover from a good virus or ward off its effects with slowdown
+				if(nutrition > -1)
+					return TRUE // You shouldn't naturally recover from a good virus or ward off its effects with slowdown
+				else
+					// ...Unless you're starving, in which case the good virus will start regressing.
+					cycles_to_beat = max(DISEASE_RECOVERY_SCALING, DISEASE_CYCLES_POSITIVE)
 			if(DISEASE_SEVERITY_NONTHREAT)
 				cycles_to_beat = max(DISEASE_RECOVERY_SCALING, DISEASE_CYCLES_NONTHREAT)
 			if(DISEASE_SEVERITY_MINOR)
@@ -196,7 +201,7 @@
 			recovery_prob += clamp((((1 - slowdown)*(DISEASE_SLOWDOWN_RECOVERY_BONUS * 2)) * ((DISEASE_SLOWDOWN_RECOVERY_BONUS_DURATION - chemical_offsets) / DISEASE_SLOWDOWN_RECOVERY_BONUS_DURATION)), 0, DISEASE_SLOWDOWN_RECOVERY_BONUS)
 			chemical_offsets = min(chemical_offsets + 1, DISEASE_SLOWDOWN_RECOVERY_BONUS_DURATION)
 		//being malnourished makes it a lot harder to defeat your illness
-		recovery_prob -= DISEASE_MALNUTRITION_RECOVERY_PENALTY * (1 - nutrition)
+		recovery_prob += DISEASE_NUTRITION_RECOVERY_MODIFIER * nutrition
 
 		if(affected_mob.mob_mood) // this and most other modifiers below a shameless rip from sleeping healing buffs, but feeling good helps make it go away quicker
 			switch(affected_mob.mob_mood.sanity_level)
@@ -216,7 +221,7 @@
 		if(bypasses_immunity == FALSE)
 			recovery_prob += get_immunity_recovery()
 
-		if(nutrition && is_sleeping) //resting starved won't help, but resting helps
+		if(affected_mob.nutrition < NUTRITION_LEVEL_HUNGRY && is_sleeping) //resting starved won't help, but resting helps
 			var/turf/rest_turf = get_turf(affected_mob)
 			var/is_sleeping_in_darkness = !rest_turf.check_lumcount_above(LIGHTING_TILE_IS_DARK)
 
@@ -250,18 +255,10 @@
 			var/failure_chance = (1 - get_recovery_failure_chance() / 100)
 			if(SPT_PROB(recovery_prob * failure_chance, seconds_per_tick))
 				if(stage == 1) //if we reduce FROM stage == 1, cure the virus
-					if(severity == DISEASE_SEVERITY_POSITIVE && slowdown < 1)
+					if(severity == DISEASE_SEVERITY_POSITIVE) // You can weaken positive viruses by starving, but you won't lose them.
 						return TRUE
-					if(affected_mob.nutrition < NUTRITION_LEVEL_HUNGRY)
-						if(highest_stage < max_stages == FALSE) //if you didn't ride out the virus from its peak, if you're malnourished when it cures, you don't get resistance
-							cure(add_resistance = FALSE)
-							return FALSE
-						else if(prob(100 * nutrition)) //if you rode it out from the peak, check your nutrition to see if you get resistance or not
-							cure(add_resistance = TRUE)
-							return FALSE
-					else
-						cure(add_resistance = TRUE) //stay fed and cure it at any point, you're immune
-						return FALSE
+					cure(add_resistance = TRUE) // natural recovery grants immunity
+					return FALSE
 				update_stage(max(stage - 1, 1))
 
 		if(is_sleeping || slowdown != 1) //sleeping and using spaceacillin lets us nosell applicable virus symptoms firing with decreasing effectiveness over time

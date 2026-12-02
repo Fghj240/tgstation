@@ -112,7 +112,7 @@
 
 // Proc to determine if the virus can resist natural recovery
 /datum/disease/proc/get_recovery_failure_chance()
-	return 0
+	return 90 / cure_chance
 
 /datum/disease/proc/on_life(datum/source, seconds_per_tick)
 	SIGNAL_HANDLER
